@@ -1,0 +1,66 @@
+using ReModInstaller;
+
+namespace ReModInstaller.Tests;
+
+public sealed class Tests : IDisposable
+{
+    readonly string _root = Directory.CreateTempSubdirectory().FullName;
+
+    public void Dispose() => Directory.Delete(_root, true);
+
+    string Write(string relative, string text)
+    {
+        var path = Path.Combine(_root, relative);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, text);
+        return path;
+    }
+
+    [Fact]
+    public void UndoRestoresOriginalsAfterSeveralMods()
+    {
+        var original = Write("game/ddraw.dll", "original");
+        Write("a/ddraw.dll", "mod a");
+        Write("a/hires/x.webp", "new");
+        Write("a/Skip/y.webp", "excluded");
+        Write("b/ddraw.dll", "mod b");
+        Write("b/hires/x.webp", "newer");
+        var game = Path.Combine(_root, "game");
+
+        Installer.Apply(Path.Combine(_root, "a"), game, "Skip");
+        Installer.Apply(Path.Combine(_root, "b"), game);
+        Assert.Equal("mod b", File.ReadAllText(original));
+        Assert.False(Directory.Exists(Path.Combine(game, "Skip")));
+
+        Installer.Undo(game);
+        Assert.Equal("original", File.ReadAllText(original));
+        Assert.False(File.Exists(Path.Combine(game, "hires", "x.webp")));
+        Assert.False(Directory.Exists(Path.Combine(game, Installer.BackupName)));
+    }
+
+    [Fact]
+    public async Task FindsBrowserDownloadByChecksum()
+    {
+        Write("dl/pack.zip", "wrong");
+        var right = Write("dl/pack (1).zip", "hello");
+        var mod = new Mod("RE1", "x", "https://example.test", File: "pack.zip", Md5: "5d41402abc4b2a76b9719d911017c592");
+        Assert.Equal(Path.GetFullPath(right), await Downloader.FindAsync(mod, Path.Combine(_root, "dl")));
+        Assert.Null(await Downloader.FindAsync(mod with { Md5 = "0" }, Path.Combine(_root, "dl")));
+    }
+
+    [Fact]
+    public void ParsesRebirthPage()
+    {
+        Assert.Equal("https://classicrebirth.com/a?b=1&c=2",
+            Downloader.ParseRebirthPage("data-downloadurl=\"https://classicrebirth.com/a?b=1&#038;c=2\""));
+        Assert.Throws<InvalidDataException>(() => Downloader.ParseRebirthPage("<html></html>"));
+    }
+
+    [Fact]
+    public void CatalogueLoads() =>
+        Assert.All(Mod.LoadAll(), m =>
+        {
+            Assert.StartsWith("https://", m.Page);
+            Assert.Equal(m.File is null, m.Md5 is null);
+        });
+}
