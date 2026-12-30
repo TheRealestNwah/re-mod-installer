@@ -57,6 +57,11 @@ public sealed class Tests : IDisposable
     }
 
     [Fact]
+    public void Re2InstallsBaseModsBeforeReEnhance() =>
+        Assert.Equal(["Classic REbirth", "TeamX HD Mod", "Seamless HD Project", "RE:ENHANCE"],
+            Mod.LoadAll().Where(m => m.Game == "RE2").Select(m => m.Name));
+
+    [Fact]
     public void CatalogueLoads() =>
         Assert.All(Mod.LoadAll(), m =>
         {
