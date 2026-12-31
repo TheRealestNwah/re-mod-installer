@@ -12,5 +12,6 @@
       finding game folders automatically is still to do
 - [ ] RE2 copies that keep `Pl0`, `Pl1`, `Common` under `data` (the official installer rejects them as they are)
 - [ ] RE2 HQ music and sound
+- [ ] RE2: the `common/file/file*.bin` templates the official RE:ENHANCE installer creates
 - [ ] Extras: BioRand randomizer, uncapped FPS (REuncap), alternate portraits (verify each source first)
 - [ ] RE2 parity with the official RE:ENHANCE installer (Sourcenext fixes, config)

@@ -84,6 +84,13 @@ public class MainForm : Form
         foreach (var mod in mods.Where(m => m.File is null))
             archives.Add((mod, await Downloader.GetRebirthAsync(mod, cache, Log)));
 
+        if (mods.Any(m => m.Game == "RE2"))
+            await Task.Run(() =>
+            {
+                Installer.LinkDataFolders(dir);
+                Installer.MakeLargeAddressAware(dir, "bio2.exe");
+            });
+
         // Catalogue order decides which mod wins when two ship the same file.
         foreach (var (mod, archive) in archives.OrderBy(a => Array.IndexOf(mods, a.Mod)))
         {
