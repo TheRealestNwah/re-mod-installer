@@ -18,6 +18,21 @@ public static class Installer
         if (tar.ExitCode != 0) throw new InvalidDataException($"Could not unpack {Path.GetFileName(archive)}.");
     }
 
+    // Some mod archives and game copies carry read-only flags, which block overwriting and deleting.
+    static void MakeWritable(string path)
+    {
+        if (File.Exists(path) || Directory.Exists(path))
+            File.SetAttributes(path, File.GetAttributes(path) & ~FileAttributes.ReadOnly);
+    }
+
+    public static void DeleteTree(string dir)
+    {
+        foreach (var entry in Directory.EnumerateFileSystemEntries(dir, "*", SearchOption.AllDirectories))
+            MakeWritable(entry);
+        MakeWritable(dir);
+        Directory.Delete(dir, true);
+    }
+
     public static void Apply(string source, string game, string? exclude = null)
     {
         var backup = Path.Combine(game, BackupName);
@@ -53,6 +68,7 @@ public static class Installer
                 }
             }
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            MakeWritable(target);
             File.Copy(file, target, true);
         }
     }
@@ -65,13 +81,21 @@ public static class Installer
         var addedList = Path.Combine(backup, "added.txt");
         if (File.Exists(addedList))
             foreach (var relative in File.ReadAllLines(addedList))
-                File.Delete(Path.Combine(game, relative)); // Missing files are ignored if their folder exists.
+            {
+                var target = Path.Combine(game, relative);
+                MakeWritable(target);
+                File.Delete(target); // Missing files are ignored if their folder exists.
+            }
 
         var originals = Path.Combine(backup, "files");
         foreach (var file in Directory.EnumerateFiles(originals, "*", SearchOption.AllDirectories))
             if (!file.EndsWith(".tmp"))
-                File.Copy(file, Path.Combine(game, Path.GetRelativePath(originals, file)), true);
+            {
+                var target = Path.Combine(game, Path.GetRelativePath(originals, file));
+                MakeWritable(target);
+                File.Copy(file, target, true);
+            }
 
-        Directory.Delete(backup, true);
+        DeleteTree(backup);
     }
 }

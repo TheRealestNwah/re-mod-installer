@@ -92,7 +92,7 @@ public class MainForm : Form
             }
             finally
             {
-                if (Directory.Exists(temp)) Directory.Delete(temp, true);
+                if (Directory.Exists(temp)) Installer.DeleteTree(temp);
             }
         }
         if (mods.Any(m => m.Game == "RE1" && m.Name == "Seamless HD Project"))
