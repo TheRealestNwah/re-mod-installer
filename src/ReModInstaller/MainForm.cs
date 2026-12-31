@@ -89,6 +89,7 @@ public class MainForm : Form
             {
                 Installer.LinkDataFolders(dir);
                 Installer.MakeLargeAddressAware(dir, "bio2.exe");
+                Installer.FixDisplayMode(dir);
             });
 
         // Catalogue order decides which mod wins when two ship the same file.
