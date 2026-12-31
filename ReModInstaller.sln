@@ -1,0 +1,36 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{1A30E3DE-CF81-4811-A457-D86B075340C4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ReModInstaller", "src\ReModInstaller\ReModInstaller.csproj", "{83D43E95-D646-49C4-A6F2-8855364184C2}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{98CA39F8-FD0F-44A3-90BA-FCA242193045}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ReModInstaller.Tests", "tests\ReModInstaller.Tests\ReModInstaller.Tests.csproj", "{F4C2CA0E-60BC-468B-B57F-E437F9819A88}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{83D43E95-D646-49C4-A6F2-8855364184C2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{83D43E95-D646-49C4-A6F2-8855364184C2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{83D43E95-D646-49C4-A6F2-8855364184C2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{83D43E95-D646-49C4-A6F2-8855364184C2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F4C2CA0E-60BC-468B-B57F-E437F9819A88}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F4C2CA0E-60BC-468B-B57F-E437F9819A88}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F4C2CA0E-60BC-468B-B57F-E437F9819A88}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F4C2CA0E-60BC-468B-B57F-E437F9819A88}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{83D43E95-D646-49C4-A6F2-8855364184C2} = {1A30E3DE-CF81-4811-A457-D86B075340C4}
+		{F4C2CA0E-60BC-468B-B57F-E437F9819A88} = {98CA39F8-FD0F-44A3-90BA-FCA242193045}
+	EndGlobalSection
+EndGlobal
