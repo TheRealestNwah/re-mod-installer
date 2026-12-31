@@ -33,6 +33,60 @@ public static class Installer
         Directory.Delete(dir, true);
     }
 
+    /// <summary>
+    /// Some RE2 copies keep these folders under data, but the patched game and the mods expect them
+    /// beside the .exe. Folder links (junctions) make both paths the same folder.
+    /// </summary>
+    public static void LinkDataFolders(string game)
+    {
+        foreach (var name in new[] { "Common", "Pl0", "Pl1" })
+        {
+            var source = Path.Combine(game, "data", name);
+            var link = Path.Combine(game, name);
+            if (!Directory.Exists(source)) continue;
+            if (Directory.Exists(link))
+            {
+                // Keep anything with files in it; empty folders are leftovers from an undo.
+                if (Directory.EnumerateFiles(link, "*", SearchOption.AllDirectories).Any()) continue;
+                Directory.Delete(link, true);
+            }
+
+            var backup = Path.Combine(game, BackupName);
+            Directory.CreateDirectory(backup);
+            File.AppendAllLines(Path.Combine(backup, "links.txt"), [name]);
+            // .NET can only make symbolic links, which need administrator rights; junctions do not.
+            using var mklink = Process.Start(new ProcessStartInfo("cmd.exe", $"/c mklink /J \"{link}\" \"{source}\"")
+                { CreateNoWindow = true })!;
+            mklink.WaitForExit();
+            if (mklink.ExitCode != 0) throw new IOException($"Could not link {name} to data\\{name}.");
+        }
+    }
+
+    /// <summary>
+    /// Lets a 32-bit game use 4 GB instead of 2, which HD textures need. Goes through Apply, so undo restores it.
+    /// </summary>
+    public static void MakeLargeAddressAware(string game, string exe)
+    {
+        var bytes = File.ReadAllBytes(Path.Combine(game, exe));
+        // The PE header's offset is stored at 0x3C; its flags sit 22 bytes into the header.
+        var header = bytes.Length > 0x40 ? BitConverter.ToInt32(bytes, 0x3C) : -1;
+        if (header < 0 || header > bytes.Length - 24 || BitConverter.ToUInt32(bytes, header) != 0x4550)
+            throw new InvalidDataException($"{exe} is not a Windows program.");
+        if ((bytes[header + 22] & 0x20) != 0) return;
+
+        bytes[header + 22] |= 0x20;
+        var temp = Directory.CreateTempSubdirectory().FullName;
+        try
+        {
+            File.WriteAllBytes(Path.Combine(temp, exe), bytes);
+            Apply(temp, game);
+        }
+        finally
+        {
+            DeleteTree(temp);
+        }
+    }
+
     public static void Apply(string source, string game, string? exclude = null)
     {
         var backup = Path.Combine(game, BackupName);
@@ -88,12 +142,22 @@ public static class Installer
             }
 
         var originals = Path.Combine(backup, "files");
+        Directory.CreateDirectory(originals);
         foreach (var file in Directory.EnumerateFiles(originals, "*", SearchOption.AllDirectories))
             if (!file.EndsWith(".tmp"))
             {
                 var target = Path.Combine(game, Path.GetRelativePath(originals, file));
                 MakeWritable(target);
                 File.Copy(file, target, true);
+            }
+
+        // Last, because the paths above go through them. Removing a link leaves its target alone.
+        var links = Path.Combine(backup, "links.txt");
+        if (File.Exists(links))
+            foreach (var name in File.ReadAllLines(links))
+            {
+                var link = new DirectoryInfo(Path.Combine(game, name));
+                if (link.Exists && link.Attributes.HasFlag(FileAttributes.ReparsePoint)) link.Delete();
             }
 
         DeleteTree(backup);

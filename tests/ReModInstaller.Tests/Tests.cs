@@ -61,6 +61,41 @@ public sealed class Tests : IDisposable
     }
 
     [Fact]
+    public void LinksDataFoldersAndUndoRemovesOnlyTheLinks()
+    {
+        var original = Write("game/data/Pl0/a.bin", "original");
+        Write("mod/Pl0/a.bin", "changed");
+        Write("mod/Pl0/b.bin", "added");
+        var game = Path.Combine(_root, "game");
+        Directory.CreateDirectory(Path.Combine(game, "Pl0", "empty"));
+
+        Installer.LinkDataFolders(game);
+        Installer.Apply(Path.Combine(_root, "mod"), game);
+        Assert.Equal("changed", File.ReadAllText(original));
+
+        Installer.Undo(game);
+        Assert.Equal("original", File.ReadAllText(original));
+        Assert.False(File.Exists(Path.Combine(game, "data", "Pl0", "b.bin")));
+        Assert.False(Directory.Exists(Path.Combine(game, "Pl0")));
+    }
+
+    [Fact]
+    public void SetsLargeAddressAwareAndUndoRestoresTheExe()
+    {
+        var original = new byte[0x100];
+        original[0x3C] = 0x80;
+        "PE"u8.CopyTo(original.AsSpan(0x80));
+        var exe = Path.Combine(_root, "bio2.exe");
+        File.WriteAllBytes(exe, original);
+
+        Installer.MakeLargeAddressAware(_root, "bio2.exe");
+        Assert.Equal(0x20, File.ReadAllBytes(exe)[0x80 + 22]);
+
+        Installer.Undo(_root);
+        Assert.Equal(original, File.ReadAllBytes(exe));
+    }
+
+    [Fact]
     public async Task FindsBrowserDownloadByChecksum()
     {
         Write("dl/pack.zip", "wrong");
