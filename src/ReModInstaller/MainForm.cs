@@ -109,8 +109,10 @@ public class MainForm : Form
                 if (Directory.Exists(temp)) Installer.DeleteTree(temp);
             }
         }
+        if (mods.Any(m => m.Game == "RE1"))
+            await Task.Run(() => Installer.EnableHdLoader(dir));
         if (mods.Any(m => m.Game == "RE1" && m.Name == "Seamless HD Project"))
-            Log("First launch: pick [DEV] Seamless HD Project from the Mod Selection list.");
+            Log("When the game starts, tick [DEV] Seamless HD Project in the Mod Selection box.");
         if (launcherOff)
             Log("This screen's size would crash the game from its launcher, so the launcher is turned off " +
                 "(BootConfig = 0 in config.ini).");

@@ -113,6 +113,18 @@ public static class Installer
         return launcherUnsafe;
     }
 
+    /// <summary>Classic REbirth 1.1.4 for RE1 loads HD textures itself, but ships with that switched off.</summary>
+    public static void EnableHdLoader(string game)
+    {
+        var path = Path.Combine(game, "config.ini");
+        var text = File.Exists(path) ? File.ReadAllText(path, Encoding.Latin1) : "";
+        var fixedText =
+            Regex.IsMatch(text, @"(?m)^HDLoader = ") ? Regex.Replace(text, @"(?m)^HDLoader = \d", "HDLoader = 1")
+            : Regex.IsMatch(text, @"(?m)^\[DLL\]") ? Regex.Replace(text, @"(?m)^\[DLL\]", "[DLL]\r\nHDLoader = 1")
+            : text + "[DLL]\r\nHDLoader = 1\r\n";
+        if (fixedText != text) Replace(game, "config.ini", Encoding.Latin1.GetBytes(fixedText));
+    }
+
     /// <summary>Overwrites one file in the game folder through Apply, so undo restores it.</summary>
     static void Replace(string game, string name, byte[] bytes)
     {

@@ -10,7 +10,6 @@
   { "game": "RE2", "name": "RE:ENHANCE", "page": "https://www.moddb.com/mods/reenhance-re2/downloads/re-enhance-re2-assets", "file": "RE_ENHANCE_RE2_ASSETS.zip", "md5": "7b603e1f66d42182c6b0c7a490414c38", "exclude": "Alternative_Backgrounds" },
   { "game": "RE3", "name": "TeamX HD Mod", "page": "https://www.moddb.com/mods/resident-evil-3-hd-mod/downloads/resident-evil-3-hd-mod", "file": "Resident_Evil_3_HD_mod_v20220716.zip", "md5": "02d32bd3d0339a79f1660837ee93c204" },
   { "game": "RE3", "name": "Seamless HD Project", "page": "https://www.moddb.com/mods/resident-evil-3-nemesis-seamless-hd-project/downloads/resident-evil-3-nemesis-seamless-hd-project-for-pc-sourcenext", "file": "RE3_SHDP_2.0_update_for_TeamX_HD_patch.zip", "md5": "6691b038b9c36b401947a5fd5717b7e8" },
-  { "game": "RE3", "name": "Classic REbirth", "page": "https://classicrebirth.com/index.php/download/resident-evil-3-classic-rebirth/" },
   { "game": "RE3", "name": "RE:ENHANCE", "page": "https://www.moddb.com/mods/reenhance-re3/downloads/re-enhance-re3-v22", "file": "RE-ENHANCE_RE3_v2.2.zip", "md5": "41d9137e2a5250740bde71da3dc4eb11" },
   { "game": "RE3", "name": "RE:ENHANCE HD videos", "page": "https://www.moddb.com/mods/reenhance-re3/downloads/re-enhance-re3-fmv-pack-v10", "file": "RE-ENHANCE_RE3_FMV-Pack_V1.0.zip", "md5": "2ecba4d9ed4699e89b41d1d23f7d260d" }
 ]
