@@ -48,6 +48,14 @@ public sealed class Tests : IDisposable
         Assert.Null(await Downloader.FindAsync(mod with { Md5 = "0" }, Path.Combine(_root, "dl")));
     }
 
+    [Theory]
+    [InlineData("https://www.moddb.com/downloads/start/1", true)]
+    [InlineData("https://fmt1.dl.dbolical.com/a.zip", true)]
+    [InlineData("https://evilmoddb.com/", false)]
+    [InlineData("https://moddb.com.example.test/", false)]
+    [InlineData("http://www.moddb.com/", false)]
+    public void FollowsOnlyModDbPopups(string url, bool expected) => Assert.Equal(expected, BrowserForm.IsModDb(url));
+
     [Fact]
     public void ParsesRebirthPage()
     {
