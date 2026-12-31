@@ -95,6 +95,18 @@ public sealed class Tests : IDisposable
         Assert.Equal(original, File.ReadAllBytes(exe));
     }
 
+    [Theory]
+    [InlineData("1230x923", "1280x960")]
+    [InlineData("1920x1440", "1920x1440")]
+    public void ReplacesOnlyOddScreenSizes(string before, string after)
+    {
+        var config = Write("game/config.ini", $"[DLL]\r\nDisplayMode = {before} 0bpp full:0\r\nX = 1\r\n");
+        var game = Path.Combine(_root, "game");
+
+        Installer.FixDisplayMode(game);
+        Assert.Equal($"[DLL]\r\nDisplayMode = {after} 0bpp full:0\r\nX = 1\r\n", File.ReadAllText(config));
+    }
+
     [Fact]
     public async Task FindsBrowserDownloadByChecksum()
     {

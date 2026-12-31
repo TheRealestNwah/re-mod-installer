@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using System.Text;
+using System.Text.RegularExpressions;
 
 namespace ReModInstaller;
 
@@ -75,10 +77,35 @@ public static class Installer
         if ((bytes[header + 22] & 0x20) != 0) return;
 
         bytes[header + 22] |= 0x20;
+        Replace(game, exe, bytes);
+    }
+
+    static readonly string[] SafeModes =
+        ["640x480", "800x600", "1024x768", "1280x960", "1440x1080", "1600x1200", "1920x1080", "1920x1440", "2560x1440", "3840x2160"];
+
+    /// <summary>
+    /// RE:ENHANCE's renderer crashes on startup with an odd saved screen size such as 1230x923.
+    /// </summary>
+    public static void FixDisplayMode(string game)
+    {
+        var path = Path.Combine(game, "config.ini");
+        if (!File.Exists(path)) return;
+        // Latin-1 maps every byte to one character, so the rest of the file is written back unchanged.
+        var text = File.ReadAllText(path, Encoding.Latin1);
+        var mode = Regex.Match(text, @"(?m)^DisplayMode = (\d+x\d+)");
+        if (!mode.Success || SafeModes.Contains(mode.Groups[1].Value)) return;
+
+        var fixedText = text[..mode.Groups[1].Index] + "1280x960" + text[(mode.Groups[1].Index + mode.Groups[1].Length)..];
+        Replace(game, "config.ini", Encoding.Latin1.GetBytes(fixedText));
+    }
+
+    /// <summary>Overwrites one file in the game folder through Apply, so undo restores it.</summary>
+    static void Replace(string game, string name, byte[] bytes)
+    {
         var temp = Directory.CreateTempSubdirectory().FullName;
         try
         {
-            File.WriteAllBytes(Path.Combine(temp, exe), bytes);
+            File.WriteAllBytes(Path.Combine(temp, name), bytes);
             Apply(temp, game);
         }
         finally
