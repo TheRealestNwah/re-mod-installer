@@ -56,10 +56,13 @@ public sealed class Tests : IDisposable
         Assert.Throws<InvalidDataException>(() => Downloader.ParseRebirthPage("<html></html>"));
     }
 
-    [Fact]
-    public void Re2InstallsBaseModsBeforeReEnhance() =>
-        Assert.Equal(["Classic REbirth", "TeamX HD Mod", "Seamless HD Project", "RE:ENHANCE"],
-            Mod.LoadAll().Where(m => m.Game == "RE2").Select(m => m.Name));
+    [Theory]
+    // RE3's TeamX pack ships an old ddraw.dll, so Classic REbirth must overwrite it.
+    [InlineData("RE1", "Classic REbirth|TeamX HD Mod|Seamless HD Project|RE:ENHANCE|RE:ENHANCE HD videos")]
+    [InlineData("RE2", "Classic REbirth|TeamX HD Mod|Seamless HD Project|RE:ENHANCE")]
+    [InlineData("RE3", "TeamX HD Mod|Seamless HD Project|Classic REbirth|RE:ENHANCE|RE:ENHANCE HD videos")]
+    public void InstallsInOrder(string game, string names) =>
+        Assert.Equal(names.Split('|'), Mod.LoadAll().Where(m => m.Game == game).Select(m => m.Name));
 
     [Fact]
     public void CatalogueLoads() =>
