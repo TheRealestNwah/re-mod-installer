@@ -32,12 +32,15 @@ public static class Downloader
         // Browsers and ModDB add suffixes such as " (1)" or ".4", so match on the start of the name.
         var pattern = Path.GetFileNameWithoutExtension(mod.File) + "*" + Path.GetExtension(mod.File);
         foreach (var path in Directory.EnumerateFiles(folder, pattern))
-        {
-            await using var stream = File.OpenRead(path);
-            if (Convert.ToHexString(await MD5.HashDataAsync(stream)).Equals(mod.Md5, StringComparison.OrdinalIgnoreCase))
+            if (await MatchesAsync(mod, path))
                 return path;
-        }
         return null;
+    }
+
+    public static async Task<bool> MatchesAsync(Mod mod, string path)
+    {
+        await using var stream = File.OpenRead(path);
+        return Convert.ToHexString(await MD5.HashDataAsync(stream)).Equals(mod.Md5, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>Downloads a Classic REbirth archive into the cache folder and returns its path.</summary>

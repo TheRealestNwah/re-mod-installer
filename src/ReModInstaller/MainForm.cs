@@ -1,5 +1,3 @@
-using System.Diagnostics;
-
 namespace ReModInstaller;
 
 public class MainForm : Form
@@ -71,12 +69,13 @@ public class MainForm : Form
             if (found is null) missing.Add(mod);
             else archives.Add((mod, found));
         }
-        if (missing.Count > 0)
+        foreach (var (mod, step) in missing.Select((m, i) => (m, i + 1)))
         {
-            foreach (var mod in missing)
-                Process.Start(new ProcessStartInfo(mod.Page) { UseShellExecute = true });
-            throw new InvalidOperationException(
-                $"Download {string.Join(", ", missing.Select(m => m.File))} from the pages just opened, then press Install again.");
+            Log($"Opening the download page for {mod.Name}...");
+            using var browser = new BrowserForm(mod, step, missing.Count);
+            if (browser.ShowDialog(this) != DialogResult.OK)
+                throw new InvalidOperationException("Stopped before changing the game. Press Install to continue.");
+            archives.Add((mod, browser.ArchivePath!));
         }
         foreach (var mod in mods.Where(m => m.File is null))
             archives.Add((mod, await Downloader.GetRebirthAsync(mod, cache, Log)));
@@ -96,6 +95,8 @@ public class MainForm : Form
                 if (Directory.Exists(temp)) Directory.Delete(temp, true);
             }
         }
+        if (mods.Any(m => m.Game == "RE1" && m.Name == "Seamless HD Project"))
+            Log("First launch: pick [DEV] Seamless HD Project from the Mod Selection list.");
     }
 
     async Task RunAsync(Func<string, Task> action)

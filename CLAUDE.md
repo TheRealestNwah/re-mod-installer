@@ -12,10 +12,11 @@ Use `"C:\Program Files\dotnet\dotnet.exe"` if `dotnet --list-sdks` is empty (an 
 - `src/ReModInstaller/mods.json`: the mod catalogue (add mods here)
 - `src/ReModInstaller/Downloader.cs`: fetches from classicrebirth.com; finds ModDB downloads
 - `src/ReModInstaller/Installer.cs`: backup, copy, undo
+- `src/ReModInstaller/BrowserForm.cs`: WebView2 window where the user downloads from ModDB
 - `tests/ReModInstaller.Tests`
 
 ## Gotchas
 - Never commit game or mod files. Download only from the authors' own pages.
-- ModDB challenges automated clients (Cloudflare). Do not work around it: the app opens the page and
-  matches the user's browser download by the file name and MD5 in `mods.json`. Update both on new releases.
+- ModDB challenges automated clients (Cloudflare). Do not work around it: the user clicks Download in the app's
+  browser window (never script the click), and the app matches the file by the file name and MD5 in `mods.json`. Update both on new releases.
 - Archives are unpacked with Windows' `tar.exe` (handles zip and 7z).

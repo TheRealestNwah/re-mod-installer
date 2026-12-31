@@ -2,8 +2,9 @@
 
 A Windows app that gets mods for the original PC versions of Resident Evil 1,
 2 and 3 from their authors' own pages and installs them into your copy of the game,
-with a one-click undo. Classic REbirth is downloaded for you; ModDB mods are downloaded in your
-browser (the app opens the page) and picked up from your Downloads folder.
+with a one-click undo. Classic REbirth is downloaded for you; ModDB mods are downloaded by you in a
+browser window inside the app: it opens each page, you click Download, and it checks and installs the file.
+Files already in your Downloads folder are used as they are.
 
 **Work in progress.** See [roadmap.md](roadmap.md). This project ships no game files
 and no mod files. It is not affiliated with Capcom or with the mod authors.

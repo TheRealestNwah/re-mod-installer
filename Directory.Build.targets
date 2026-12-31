@@ -1,0 +1,8 @@
+<Project>
+  <!-- WebView2 also references its WPF control, which clashes with a WinForms app. -->
+  <Target Name="DropWebView2Wpf" AfterTargets="ResolvePackageAssets">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Filename)' == 'Microsoft.Web.WebView2.Wpf'" />
+    </ItemGroup>
+  </Target>
+</Project>
