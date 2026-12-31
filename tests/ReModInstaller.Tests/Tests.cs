@@ -39,6 +39,28 @@ public sealed class Tests : IDisposable
     }
 
     [Fact]
+    public void ReadOnlyFilesAndFoldersDoNotBlockInstallOrUndo()
+    {
+        var original = Write("game/ddraw.dll", "original");
+        var shipped = Write("a/hires/x.webp", "new");
+        Write("a/ddraw.dll", "mod");
+        foreach (var path in new[] { original, shipped, Path.GetDirectoryName(shipped)! })
+            File.SetAttributes(path, File.GetAttributes(path) | FileAttributes.ReadOnly);
+        var game = Path.Combine(_root, "game");
+        var source = Path.Combine(_root, "a");
+
+        Installer.Apply(source, game);
+        Installer.Apply(source, game);
+        Installer.DeleteTree(source);
+        Installer.Undo(game);
+
+        Assert.Equal("original", File.ReadAllText(original));
+        Assert.False(File.Exists(Path.Combine(game, "hires", "x.webp")));
+        Assert.False(Directory.Exists(Path.Combine(game, Installer.BackupName)));
+        File.SetAttributes(original, FileAttributes.Normal); // So the temp folder can be removed.
+    }
+
+    [Fact]
     public async Task FindsBrowserDownloadByChecksum()
     {
         Write("dl/pack.zip", "wrong");
