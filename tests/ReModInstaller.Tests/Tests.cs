@@ -96,15 +96,17 @@ public sealed class Tests : IDisposable
     }
 
     [Theory]
-    [InlineData("1230x923", "1280x960")]
-    [InlineData("1920x1440", "1920x1440")]
-    public void ReplacesOnlyOddScreenSizes(string before, string after)
+    [InlineData(1440, "1230x923", "1280x960", "1")]
+    [InlineData(1440, "1920x1440", "1920x1440", "1")]
+    [InlineData(923, "1230x923", "1024x768", "0")]
+    [InlineData(923, "640x480", "640x480", "0")]
+    public void FixesScreenSizeAndTurnsOffAnUnsafeLauncher(int screenHeight, string before, string after, string boot)
     {
-        var config = Write("game/config.ini", $"[DLL]\r\nDisplayMode = {before} 0bpp full:0\r\nX = 1\r\n");
+        var config = Write("game/config.ini", $"DisplayMode = {before} 0bpp full:0\r\nBootConfig = 1\r\n");
         var game = Path.Combine(_root, "game");
 
-        Installer.FixDisplayMode(game);
-        Assert.Equal($"[DLL]\r\nDisplayMode = {after} 0bpp full:0\r\nX = 1\r\n", File.ReadAllText(config));
+        Installer.FixDisplayMode(game, new System.Drawing.Size(3000, screenHeight));
+        Assert.Equal($"DisplayMode = {after} 0bpp full:0\r\nBootConfig = {boot}\r\n", File.ReadAllText(config));
     }
 
     [Fact]
