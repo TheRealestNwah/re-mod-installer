@@ -11,9 +11,13 @@ public class MainForm : Form
     readonly Button _undo = new() { Text = "&Undo all mods", AutoSize = true };
     readonly TextBox _log = new() { Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, Dock = DockStyle.Fill, AccessibleName = "Progress" };
 
+    /// <summary>For title bars and the taskbar; the .exe gets the same file through the project.</summary>
+    public static Icon AppIcon { get; } = new(typeof(MainForm).Assembly.GetManifestResourceStream("app.ico")!);
+
     public MainForm()
     {
         Text = "RE Mod Installer";
+        Icon = AppIcon;
         ClientSize = new Size(560, 440);
         AutoScaleMode = AutoScaleMode.Font;
 

@@ -19,6 +19,7 @@ public class BrowserForm : Form
     public BrowserForm(Mod mod, int step, int steps)
     {
         _mod = mod;
+        Icon = MainForm.AppIcon;
         Text = $"Download {step} of {steps}: {mod.Game} {mod.Name}";
         ClientSize = new Size(1000, 700);
         AutoScaleMode = AutoScaleMode.Font;

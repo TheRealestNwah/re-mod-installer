@@ -95,6 +95,9 @@ public sealed class Tests : IDisposable
         Assert.Equal(names.Split('|'), Mod.LoadAll().Where(m => m.Game == game).Select(m => m.Name));
 
     [Fact]
+    public void IconLoads() => Assert.NotNull(MainForm.AppIcon.ToBitmap());
+
+    [Fact]
     public void CatalogueLoads() =>
         Assert.All(Mod.LoadAll(), m =>
         {
