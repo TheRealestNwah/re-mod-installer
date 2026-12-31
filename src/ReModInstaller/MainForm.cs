@@ -84,12 +84,14 @@ public class MainForm : Form
         foreach (var mod in mods.Where(m => m.File is null))
             archives.Add((mod, await Downloader.GetRebirthAsync(mod, cache, Log)));
 
+        var screenSize = Screen.FromControl(this).Bounds.Size;
+        var launcherOff = false;
         if (mods.Any(m => m.Game == "RE2"))
             await Task.Run(() =>
             {
                 Installer.LinkDataFolders(dir);
                 Installer.MakeLargeAddressAware(dir, "bio2.exe");
-                Installer.FixDisplayMode(dir);
+                launcherOff = Installer.FixDisplayMode(dir, screenSize);
             });
 
         // Catalogue order decides which mod wins when two ship the same file.
@@ -109,6 +111,9 @@ public class MainForm : Form
         }
         if (mods.Any(m => m.Game == "RE1" && m.Name == "Seamless HD Project"))
             Log("First launch: pick [DEV] Seamless HD Project from the Mod Selection list.");
+        if (launcherOff)
+            Log("This screen's size would crash the game from its launcher, so the launcher is turned off " +
+                "(BootConfig = 0 in config.ini).");
     }
 
     async Task RunAsync(Func<string, Task> action)

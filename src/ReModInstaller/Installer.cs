@@ -84,19 +84,33 @@ public static class Installer
         ["640x480", "800x600", "1024x768", "1280x960", "1440x1080", "1600x1200", "1920x1080", "1920x1440", "2560x1440", "3840x2160"];
 
     /// <summary>
-    /// RE:ENHANCE's renderer crashes on startup with an odd saved screen size such as 1230x923.
+    /// RE:ENHANCE's renderer can crash on startup with an odd saved screen size. The Classic REbirth launcher
+    /// saves the largest 4:3 size that fits the screen, so on an unusual screen (a laptop, a remote session)
+    /// it is also turned off. Returns true when that happened.
     /// </summary>
-    public static void FixDisplayMode(string game)
+    public static bool FixDisplayMode(string game, Size screen)
     {
         var path = Path.Combine(game, "config.ini");
-        if (!File.Exists(path)) return;
+        if (!File.Exists(path)) return false;
         // Latin-1 maps every byte to one character, so the rest of the file is written back unchanged.
         var text = File.ReadAllText(path, Encoding.Latin1);
-        var mode = Regex.Match(text, @"(?m)^DisplayMode = (\d+x\d+)");
-        if (!mode.Success || SafeModes.Contains(mode.Groups[1].Value)) return;
+        var mode = Regex.Match(text, @"(?m)^DisplayMode = (\d+)x(\d+)");
+        if (!mode.Success) return false;
 
-        var fixedText = text[..mode.Groups[1].Index] + "1280x960" + text[(mode.Groups[1].Index + mode.Groups[1].Length)..];
-        Replace(game, "config.ini", Encoding.Latin1.GetBytes(fixedText));
+        var saved = $"{mode.Groups[1].Value}x{mode.Groups[2].Value}";
+        var launcherUnsafe = !SafeModes.Contains($"{screen.Height * 4 / 3}x{screen.Height}");
+        var target = SafeModes.Contains(saved) ? saved : "1280x960";
+        if (launcherUnsafe && int.Parse(target.Split('x')[1]) >= screen.Height)
+            target = SafeModes.LastOrDefault(m =>
+            {
+                var size = m.Split('x').Select(int.Parse).ToArray();
+                return size[0] * 3 == size[1] * 4 && size[1] < screen.Height;
+            }) ?? "640x480";
+
+        var fixedText = text[..mode.Index] + $"DisplayMode = {target}" + text[(mode.Index + mode.Length)..];
+        if (launcherUnsafe) fixedText = Regex.Replace(fixedText, "(?m)^BootConfig = 1", "BootConfig = 0");
+        if (fixedText != text) Replace(game, "config.ini", Encoding.Latin1.GetBytes(fixedText));
+        return launcherUnsafe;
     }
 
     /// <summary>Overwrites one file in the game folder through Apply, so undo restores it.</summary>
